@@ -25,8 +25,13 @@ jobs:
         run: |
           CLI=./node_modules/@knolo/cli/bin/knolo.mjs
           node "$CLI" verify verification/skills.v5
-          node "$CLI" receipt verify verification/receipts/query-receipt-ordinary.json --pack verification/skills.v5
-          node "$CLI" receipt verify verification/receipts/query-receipt-redacted.json --pack verification/skills.v5
+          for variant in ordinary redacted; do
+            REPORT="$(node "$CLI" receipt verify "verification/receipts/query-receipt-$variant.json" --pack verification/skills.v5)"
+            node -e '
+              const saved = JSON.parse(require("node:fs").readFileSync(process.argv[2], "utf8"));
+              require("node:assert/strict").deepEqual(saved, JSON.parse(process.argv[1]));
+            ' "$REPORT" "verification/receipts/verify-$variant.json"
+          done
           CITE_OUT="$(node "$CLI" receipt cite verification/receipts/query-receipt-redacted.json --pack verification/skills.v5)"
           echo "$CITE_OUT"
           node -e '
@@ -49,3 +54,7 @@ jobs:
           fi
           rm -f "$TMP_V5"
           echo "All CLI verification and negative tamper checks passed."
+      - name: Check that the explorer embeds the verified artifacts
+        run: |
+          node scripts/build-explorer.mjs
+          git diff --exit-code --quiet -- explorer.html

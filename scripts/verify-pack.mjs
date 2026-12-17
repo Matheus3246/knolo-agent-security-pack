@@ -171,6 +171,11 @@ const redReport = JSON.parse(verifyRed.stdout);
 assert.equal(redReport.ok, true);
 assert.equal(redReport.integrity, 'record-and-replay');
 assert.equal(redReport.redactedCaller, true);
+for (const [variant, report] of [['ordinary', ordReport], ['redacted', redReport]]) {
+  const filename = `verify-${variant}.json`;
+  const saved = JSON.parse(readFileSync(path.join(receiptsDir, filename), 'utf8'));
+  assert.deepEqual(saved, report, `${filename} differs from receipt replay`);
+}
 
 const citeRun = runCli(['receipt', 'cite', redactedPath, '--pack', imagePath]);
 assert.equal(citeRun.status, 0, citeRun.stderr);
