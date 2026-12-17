@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "stateRoot": "sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e",
+  "objectRoot": "sha256-7f6b0cc2a54b0bc10216f583da67ea26abcc346ab2e8168d62c6696c4ef7e039",
+  "commitDigest": "sha256-17b7e9e4432e89a5fd560e97da4d8bf1117b873cefcf47bd848cbe025a7c9619",
+  "knowledgeRoot": "sha256-a642b8b4cd12e08e5e37bca31c72ab2fa9931f90b20f311d8cd5682d1a821699",
+  "graph": {
+    "version": 1,
+    "knowledgeRoot": "sha256-a642b8b4cd12e08e5e37bca31c72ab2fa9931f90b20f311d8cd5682d1a821699",
+    "provenance": {
+      "producer": "knolo-ceg-compiler/source-v1"
+    },
+    "nodes": [
+      {
+        "id": "sha256-6448723d2175eed149fabddd9cf488e9e0894459ca81a08099bdd2c667e5139a"
+      },
+      {
+        "id": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+      },
+      {
+        "id": "sha256-c39b5469b5b02929d10b750c043d4d9e1b75d4442d5d1df9cf430ed9e7fb8bd5"
+      },
+      {
+        "id": "sha256-dca1c3bc10f977a5d32ef10b87e2f0929114aae7c77b5200497d36fd3e60ca1a"
+      },
+      {
+        "id": "sha256-fcd4bdf7f76205198653a733525b61767e29678b0954b8bcb3fc8fe6642e0710"
+      }
+    ],
+    "relations": [
+      {
+        "id": "sha256-74c72c8c816f3eb680e509967bc2f9f329c1309a4a3ab80e688691b32e866bb7",
+        "from": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "relation": "enforces",
+        "to": "sha256-6448723d2175eed149fabddd9cf488e9e0894459ca81a08099bdd2c667e5139a"
+      },
+      {
+        "id": "sha256-8691c9d9be335576368c0ea2883d0a1420af46ec1e8eba1a83d5b848865b8e6a",
+        "from": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "relation": "enforces",
+        "to": "sha256-c39b5469b5b02929d10b750c043d4d9e1b75d4442d5d1df9cf430ed9e7fb8bd5"
+      },
+      {
+        "id": "sha256-d4b1385eed38f3e98faddb669a57c66628c3fc99f4274ec09354b40074adf139",
+        "from": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "relation": "enforces",
+        "to": "sha256-fcd4bdf7f76205198653a733525b61767e29678b0954b8bcb3fc8fe6642e0710"
+      },
+      {
+        "id": "sha256-e48de70ec2f99f263fa3169e226d439fc88f858bbbe82f5b8712ff58af3854c9",
+        "from": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "relation": "enforces",
+        "to": "sha256-dca1c3bc10f977a5d32ef10b87e2f0929114aae7c77b5200497d36fd3e60ca1a"
+      }
+    ],
+    "bindings": [
+      {
+        "id": "sha256-05bd47d0cc6741de83e7c1b0f77ca16e476829125bd6cd90752463dcdf82638a",
+        "nodeId": "sha256-6448723d2175eed149fabddd9cf488e9e0894459ca81a08099bdd2c667e5139a",
+        "evidenceId": "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+        "requirements": [
+          "pin-v5-stateroot"
+        ]
+      },
+      {
+        "id": "sha256-51268b6b8af269052431ea83ac6492828d6d818c80e73ee66ff8644a4440d542",
+        "nodeId": "sha256-fcd4bdf7f76205198653a733525b61767e29678b0954b8bcb3fc8fe6642e0710",
+        "evidenceId": "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+        "requirements": [
+          "reject-own-proto-keys"
+        ]
+      },
+      {
+        "id": "sha256-c7e692904588516e2e23cc8565ee56415bbbdacb6d5df12761e7ad1c4f2a0946",
+        "nodeId": "sha256-c39b5469b5b02929d10b750c043d4d9e1b75d4442d5d1df9cf430ed9e7fb8bd5",
+        "evidenceId": "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46",
+        "requirements": [
+          "redact-shared-receipts"
+        ]
+      },
+      {
+        "id": "sha256-fd4a412d1b24125ed922722b9e9612ea983a6e1a679e19094401e4d44a3ee628",
+        "nodeId": "sha256-dca1c3bc10f977a5d32ef10b87e2f0929114aae7c77b5200497d36fd3e60ca1a",
+        "evidenceId": "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+        "requirements": [
+          "utf16-cross-runtime-parity"
+        ]
+      }
+    ]
+  }
+}

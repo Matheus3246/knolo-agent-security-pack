@@ -1,0 +1,249 @@
+{
+  "experimental": true,
+  "api": "experimental",
+  "version": "kar-1-research-1",
+  "status": "UNSATISFIED_EVIDENCE_REQUIREMENTS",
+  "code": null,
+  "proposition": "Does the MCP agent hardening pack satisfy hardware TPM attestation evidence requirements?",
+  "plan": {
+    "version": 1,
+    "anchor": {
+      "mode": "supplied",
+      "witness": [
+        {
+          "nodeId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+          "queryTerm": "mcp-agent-hardening"
+        }
+      ]
+    },
+    "frontierMap": {
+      "enforces": "F_S"
+    },
+    "depth": 2,
+    "cardinalityBound": 8,
+    "coverageMode": "requirements",
+    "requirements": {
+      "F_S": [
+        "reject-own-proto-keys",
+        "pin-v5-stateroot",
+        "hardware-tpm-attestation"
+      ],
+      "F_O": [],
+      "F_Q": [],
+      "F_T": [],
+      "F_A": []
+    },
+    "floors": {
+      "F_S": "1",
+      "F_O": "0",
+      "F_Q": "0",
+      "F_T": "0",
+      "F_A": "0"
+    },
+    "profile": "minimum-cover",
+    "asOf": "2026-12-17",
+    "minAuthority": null,
+    "bounds": {
+      "maxAnchorNodes": 8,
+      "maxClosureNodes": 32,
+      "maxClosureEdges": 32,
+      "maxFrontierEvidence": 8,
+      "maxRequirementsPerFrontier": 8,
+      "maxEvidenceBindings": 16,
+      "maxCoverVisits": 1000
+    },
+    "lexical": null
+  },
+  "image": {
+    "stateRoot": "sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e",
+    "knowledgeRoot": "sha256-a642b8b4cd12e08e5e37bca31c72ab2fa9931f90b20f311d8cd5682d1a821699",
+    "objectRoot": "sha256-7f6b0cc2a54b0bc10216f583da67ea26abcc346ab2e8168d62c6696c4ef7e039",
+    "commitDigest": "sha256-17b7e9e4432e89a5fd560e97da4d8bf1117b873cefcf47bd848cbe025a7c9619"
+  },
+  "frontiers": {
+    "F_S": [
+      "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+      "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+      "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+      "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46"
+    ],
+    "F_O": [],
+    "F_Q": [],
+    "F_T": [],
+    "F_A": []
+  },
+  "selectedEvidence": [],
+  "witnesses": [
+    {
+      "evidenceId": "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+      "frontier": "F_S",
+      "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+      "path": [
+        {
+          "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+        },
+        {
+          "relation": "sha256-e48de70ec2f99f263fa3169e226d439fc88f858bbbe82f5b8712ff58af3854c9",
+          "node": "sha256-dca1c3bc10f977a5d32ef10b87e2f0929114aae7c77b5200497d36fd3e60ca1a"
+        }
+      ]
+    },
+    {
+      "evidenceId": "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+      "frontier": "F_S",
+      "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+      "path": [
+        {
+          "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+        },
+        {
+          "relation": "sha256-d4b1385eed38f3e98faddb669a57c66628c3fc99f4274ec09354b40074adf139",
+          "node": "sha256-fcd4bdf7f76205198653a733525b61767e29678b0954b8bcb3fc8fe6642e0710"
+        }
+      ]
+    },
+    {
+      "evidenceId": "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+      "frontier": "F_S",
+      "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+      "path": [
+        {
+          "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+        },
+        {
+          "relation": "sha256-74c72c8c816f3eb680e509967bc2f9f329c1309a4a3ab80e688691b32e866bb7",
+          "node": "sha256-6448723d2175eed149fabddd9cf488e9e0894459ca81a08099bdd2c667e5139a"
+        }
+      ]
+    },
+    {
+      "evidenceId": "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46",
+      "frontier": "F_S",
+      "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+      "path": [
+        {
+          "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+        },
+        {
+          "relation": "sha256-8691c9d9be335576368c0ea2883d0a1420af46ec1e8eba1a83d5b848865b8e6a",
+          "node": "sha256-c39b5469b5b02929d10b750c043d4d9e1b75d4442d5d1df9cf430ed9e7fb8bd5"
+        }
+      ]
+    }
+  ],
+  "certificate": {
+    "version": "kar-1-research-1",
+    "status": "UNSATISFIED_EVIDENCE_REQUIREMENTS",
+    "evidenceIds": [],
+    "choices": [],
+    "frontiers": {
+      "F_S": [
+        "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+        "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+        "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+        "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46"
+      ],
+      "F_O": [],
+      "F_Q": [],
+      "F_T": [],
+      "F_A": []
+    },
+    "witnesses": [
+      {
+        "evidenceId": "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+        "frontier": "F_S",
+        "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "path": [
+          {
+            "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+          },
+          {
+            "relation": "sha256-e48de70ec2f99f263fa3169e226d439fc88f858bbbe82f5b8712ff58af3854c9",
+            "node": "sha256-dca1c3bc10f977a5d32ef10b87e2f0929114aae7c77b5200497d36fd3e60ca1a"
+          }
+        ]
+      },
+      {
+        "evidenceId": "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+        "frontier": "F_S",
+        "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "path": [
+          {
+            "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+          },
+          {
+            "relation": "sha256-d4b1385eed38f3e98faddb669a57c66628c3fc99f4274ec09354b40074adf139",
+            "node": "sha256-fcd4bdf7f76205198653a733525b61767e29678b0954b8bcb3fc8fe6642e0710"
+          }
+        ]
+      },
+      {
+        "evidenceId": "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+        "frontier": "F_S",
+        "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "path": [
+          {
+            "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+          },
+          {
+            "relation": "sha256-74c72c8c816f3eb680e509967bc2f9f329c1309a4a3ab80e688691b32e866bb7",
+            "node": "sha256-6448723d2175eed149fabddd9cf488e9e0894459ca81a08099bdd2c667e5139a"
+          }
+        ]
+      },
+      {
+        "evidenceId": "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46",
+        "frontier": "F_S",
+        "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "path": [
+          {
+            "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+          },
+          {
+            "relation": "sha256-8691c9d9be335576368c0ea2883d0a1420af46ec1e8eba1a83d5b848865b8e6a",
+            "node": "sha256-c39b5469b5b02929d10b750c043d4d9e1b75d4442d5d1df9cf430ed9e7fb8bd5"
+          }
+        ]
+      }
+    ],
+    "decision": {
+      "status": "UNSATISFIED_EVIDENCE_REQUIREMENTS",
+      "profile": "minimum-cover",
+      "cardinality": 0,
+      "coverage": {
+        "F_S": {
+          "covered": 0,
+          "required": 3
+        },
+        "F_O": {
+          "covered": 0,
+          "required": 0
+        },
+        "F_Q": {
+          "covered": 0,
+          "required": 0
+        },
+        "F_T": {
+          "covered": 0,
+          "required": 0
+        },
+        "F_A": {
+          "covered": 0,
+          "required": 0
+        }
+      }
+    },
+    "roots": {
+      "knowledgeRoot": "sha256-a642b8b4cd12e08e5e37bca31c72ab2fa9931f90b20f311d8cd5682d1a821699",
+      "semanticRoot": "sha256-6f8a7b889f1bf4cee26fb657b16541bfe0840565afddee59985faca71e111b7a",
+      "queryRoot": "sha256-85ab0f9baf77a5b88a410efa1c4c2c7271fd92a33e038248a1eb80b2bb5a91ff",
+      "planRoot": "sha256-0ea1ca606e4c0fa7efa8d3013a01838e50cd8b2686cc5bc658a03b733d88687d",
+      "anchorRoot": "sha256-0fcd36cd8d552f32dd1fa2dbc9521ed75d3b69646efe01d4c62ff60bed80992a",
+      "frontierRoot": "sha256-09b7d876a31887b6c0bac5b4d1d536dc89aaad404fcc396f89bfcaa3c11e9bcf",
+      "frontierWitnessRoot": "sha256-b40066f54867724e64ec7d45cb51e927fa406b842e46702f46baeae3a924e6f7",
+      "evidenceSetRoot": "sha256-4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "decisionRoot": "sha256-aa6ab8857764b13e8025f8c6ee57a5a02007361ce1dd60a0c8d881907f9f8e81",
+      "karRoot": "sha256-9cde9513c3758a73ba426e0dd8b58bb37b697ae3b13a12b1ca12444a49d19b66"
+    }
+  }
+}

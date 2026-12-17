@@ -1,0 +1,345 @@
+{
+  "experimental": true,
+  "api": "experimental",
+  "version": "kar-1-research-1",
+  "status": "SATISFIED",
+  "code": null,
+  "proposition": "Does the MCP agent hardening pack satisfy prototype-guard, pinning, redaction, and cross-runtime determinism evidence requirements?",
+  "plan": {
+    "version": 1,
+    "anchor": {
+      "mode": "supplied",
+      "witness": [
+        {
+          "nodeId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+          "queryTerm": "mcp-agent-hardening"
+        }
+      ]
+    },
+    "frontierMap": {
+      "enforces": "F_S"
+    },
+    "depth": 2,
+    "cardinalityBound": 8,
+    "coverageMode": "requirements",
+    "requirements": {
+      "F_S": [
+        "reject-own-proto-keys",
+        "pin-v5-stateroot",
+        "redact-shared-receipts",
+        "utf16-cross-runtime-parity"
+      ],
+      "F_O": [],
+      "F_Q": [],
+      "F_T": [],
+      "F_A": []
+    },
+    "floors": {
+      "F_S": "1",
+      "F_O": "0",
+      "F_Q": "0",
+      "F_T": "0",
+      "F_A": "0"
+    },
+    "profile": "minimum-cover",
+    "asOf": "2026-12-17",
+    "minAuthority": null,
+    "bounds": {
+      "maxAnchorNodes": 8,
+      "maxClosureNodes": 32,
+      "maxClosureEdges": 32,
+      "maxFrontierEvidence": 8,
+      "maxRequirementsPerFrontier": 8,
+      "maxEvidenceBindings": 16,
+      "maxCoverVisits": 1000
+    },
+    "lexical": null
+  },
+  "image": {
+    "stateRoot": "sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e",
+    "knowledgeRoot": "sha256-a642b8b4cd12e08e5e37bca31c72ab2fa9931f90b20f311d8cd5682d1a821699",
+    "objectRoot": "sha256-7f6b0cc2a54b0bc10216f583da67ea26abcc346ab2e8168d62c6696c4ef7e039",
+    "commitDigest": "sha256-17b7e9e4432e89a5fd560e97da4d8bf1117b873cefcf47bd848cbe025a7c9619"
+  },
+  "frontiers": {
+    "F_S": [
+      "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+      "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+      "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+      "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46"
+    ],
+    "F_O": [],
+    "F_Q": [],
+    "F_T": [],
+    "F_A": []
+  },
+  "selectedEvidence": [
+    {
+      "id": "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+      "frontiers": [
+        "F_S"
+      ],
+      "text": "source: skills/cross-runtime-unicode-determinism/SKILL.md\nlocator: lines 7-14\n\n## Checklist\n\n1. **Enforce UTF-16 code-unit order across all runtimes**: Match JavaScript string ordering in Rust (`utf16_cmp`) and Python (`encode(\"utf-16-be\")`) for every sorted list hashed into KAR and KITE commitments (`obligationIds`, `sourcePartitions`, `negativeCollections`, `obligations`, `sources`).\n2. **Distinguish omitted fields from empty strings in sort keys**: In KAR supplied anchor witnesses, sort omitted `queryTerm` (`None`/`undefined`, rank `0`) strictly before `queryTerm: \"\"` (rank `1`) so permuting witness rows never changes `anchorRoot`.\n3. **Validate real Gregorian calendar dates identically**: Reject impossible dates (`2026-02-30`, `2025-02-29`, `1900-02-29`, `2026-04-31`, `0000-01-01`) across `plan.asOf`, `binding.validFrom`, and `binding.validUntil` while accepting valid leap dates (`2024-02-29`, `2000-02-29`).\n4. **Use deterministic canonical CBOR and canonical JSON**: Sort map keys deterministically, avoid floating-point ambiguity, and domain-separate every SHA-256 digest (`stateRoot`, `karRoot`, `invarianceRoot`, `recordDigest`).\n5. **Replay committed artifacts across TypeScript, Rust, and Python**: Verify bit-for-bit root agreement across all three runtimes in CI whenever shipping a security-critical Knowledge Pack.",
+      "source": "chunk",
+      "metadata": {
+        "kind": "chunk",
+        "meta": {
+          "locator": "lines 7-14",
+          "path": "skills/cross-runtime-unicode-determinism/SKILL.md",
+          "scope": "skills"
+        }
+      }
+    },
+    {
+      "id": "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+      "frontiers": [
+        "F_S"
+      ],
+      "text": "source: skills/mcp-schema-and-prototype-guards/SKILL.md\nlocator: lines 7-14\n\n## Checklist\n\n1. **Reject own `__proto__` keys at every nesting depth**: Check `Object.prototype.hasOwnProperty.call(record, '__proto__')` before traversing or validating plain objects, including nested structures such as KAR plans, frontier records, and Cortex traces.\n2. **Use `Object.hasOwn` / own-property checks exclusively**: Never treat inherited properties on `Object.prototype` (for example `queryTerm`, `kind`, or optional dossier fields) as valid tool arguments or evidence fields.\n3. **Bind caller identity out of band**: Derive principal and caller metadata solely from the server's local configuration file (`knolo-mcp.json`), never from tool input parameters supplied by the model.\n4. **Minimize exposed tool surface**: Expose only the four read-only V5 tools (`knolo_search`, `knolo_get`, `knolo_verify`, `knolo_status`) by default; enable KAR and Cortex verification tools only when a verified graph sidecar is explicitly pinned in config.\n5. **Fail closed on audit-directory errors**: When the configured `auditDir` is unwritable, return `AUDIT_UNAVAILABLE` and refuse to return search hits rather than silently skipping receipt persistence.",
+      "source": "chunk",
+      "metadata": {
+        "kind": "chunk",
+        "meta": {
+          "locator": "lines 7-14",
+          "path": "skills/mcp-schema-and-prototype-guards/SKILL.md",
+          "scope": "skills"
+        }
+      }
+    },
+    {
+      "id": "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+      "frontiers": [
+        "F_S"
+      ],
+      "text": "source: skills/cryptographic-pinning-and-toctou/SKILL.md\nlocator: lines 7-14\n\n## Checklist\n\n1. **Pin `byteSha256`, `stateRoot`, and `policyRoot` together**: Record exact digests in `pins.json` and require the runtime to reject mismatches fail-closed with `IMAGE_INVALID` and zero returned hits.\n2. **Verify immutable bytes before mounting**: Read the V5 image bytes into memory, check `byteSha256` against the pin, run `verifyKnowledgeImageV5(bytes)`, and mount from that exact verified byte buffer rather than re-opening the filesystem path.\n3. **Bind KAR sidecars cryptographically to the mounted V5 image**: Require exact agreement across `stateRoot`, `objectRoot`, `commitDigest`, and `knowledgeRoot` before evaluating any Committed Evidence Graph against a V5 image.\n4. **Test tamper rejection explicitly**: Include automated negative tests that flip a single byte of `skills.v5`, mutate a replayed query plan term in a receipt bundle, and alter a KAR `karRoot`, asserting that every verifier rejects all three cases.\n5. **Treat pin failures as hard stops**: Reconnecting an MCP client without repairing the underlying image pin mismatch must keep failing closed; never fall back to an unverified cache.",
+      "source": "chunk",
+      "metadata": {
+        "kind": "chunk",
+        "meta": {
+          "locator": "lines 7-14",
+          "path": "skills/cryptographic-pinning-and-toctou/SKILL.md",
+          "scope": "skills"
+        }
+      }
+    },
+    {
+      "id": "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46",
+      "frontiers": [
+        "F_S"
+      ],
+      "text": "source: skills/secret-scanning-and-receipt-redaction/SKILL.md\nlocator: lines 7-14\n\n## Checklist\n\n1. **Export shared receipts with `--redact`**: Use `knolo receipt export <receipt-id> --redact` before publishing a receipt bundle externally. `--redact` omits the `caller` object and `recordDigest` while retaining `record-and-replay` integrity against the pinned V5 image.\n2. **Remember that query text stays in redacted bundles**: Because the search expression and query plan are part of the deterministic replay proof, `--redact` keeps the query string intact. Never share a receipt—even redacted—if the query text itself contains confidential data, customer identifiers, or secrets.\n3. **Scan pack sources before building V5 images**: Reject API keys, OAuth tokens, private PEM keys, bearer headers, and internal absolute paths before packing `skills/` into `skills.v5`.\n4. **Normalize build reports for reproducibility**: Strip machine-specific absolute paths from exported manifests (`export-report.json`, `pins.json`) so independent reviewers can verify bundles without leaking developer usernames or directory layouts.\n5. **Bind answers to bundles with `knolo receipt cite`**: Publish the `knolo-verified-answer-v1` object (`bundleSha256`, `byteSha256`, `stateRoot`) so verifiers can confirm bundle integrity offline before inspecting excerpts.",
+      "source": "chunk",
+      "metadata": {
+        "kind": "chunk",
+        "meta": {
+          "locator": "lines 7-14",
+          "path": "skills/secret-scanning-and-receipt-redaction/SKILL.md",
+          "scope": "skills"
+        }
+      }
+    }
+  ],
+  "witnesses": [
+    {
+      "evidenceId": "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+      "frontier": "F_S",
+      "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+      "path": [
+        {
+          "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+        },
+        {
+          "relation": "sha256-e48de70ec2f99f263fa3169e226d439fc88f858bbbe82f5b8712ff58af3854c9",
+          "node": "sha256-dca1c3bc10f977a5d32ef10b87e2f0929114aae7c77b5200497d36fd3e60ca1a"
+        }
+      ]
+    },
+    {
+      "evidenceId": "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+      "frontier": "F_S",
+      "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+      "path": [
+        {
+          "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+        },
+        {
+          "relation": "sha256-d4b1385eed38f3e98faddb669a57c66628c3fc99f4274ec09354b40074adf139",
+          "node": "sha256-fcd4bdf7f76205198653a733525b61767e29678b0954b8bcb3fc8fe6642e0710"
+        }
+      ]
+    },
+    {
+      "evidenceId": "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+      "frontier": "F_S",
+      "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+      "path": [
+        {
+          "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+        },
+        {
+          "relation": "sha256-74c72c8c816f3eb680e509967bc2f9f329c1309a4a3ab80e688691b32e866bb7",
+          "node": "sha256-6448723d2175eed149fabddd9cf488e9e0894459ca81a08099bdd2c667e5139a"
+        }
+      ]
+    },
+    {
+      "evidenceId": "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46",
+      "frontier": "F_S",
+      "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+      "path": [
+        {
+          "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+        },
+        {
+          "relation": "sha256-8691c9d9be335576368c0ea2883d0a1420af46ec1e8eba1a83d5b848865b8e6a",
+          "node": "sha256-c39b5469b5b02929d10b750c043d4d9e1b75d4442d5d1df9cf430ed9e7fb8bd5"
+        }
+      ]
+    }
+  ],
+  "certificate": {
+    "version": "kar-1-research-1",
+    "status": "SATISFIED",
+    "evidenceIds": [
+      "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+      "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+      "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+      "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46"
+    ],
+    "choices": [
+      {
+        "evidenceId": "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+        "frontiers": [
+          "F_S"
+        ]
+      },
+      {
+        "evidenceId": "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+        "frontiers": [
+          "F_S"
+        ]
+      },
+      {
+        "evidenceId": "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+        "frontiers": [
+          "F_S"
+        ]
+      },
+      {
+        "evidenceId": "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46",
+        "frontiers": [
+          "F_S"
+        ]
+      }
+    ],
+    "frontiers": {
+      "F_S": [
+        "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+        "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+        "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+        "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46"
+      ],
+      "F_O": [],
+      "F_Q": [],
+      "F_T": [],
+      "F_A": []
+    },
+    "witnesses": [
+      {
+        "evidenceId": "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+        "frontier": "F_S",
+        "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "path": [
+          {
+            "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+          },
+          {
+            "relation": "sha256-e48de70ec2f99f263fa3169e226d439fc88f858bbbe82f5b8712ff58af3854c9",
+            "node": "sha256-dca1c3bc10f977a5d32ef10b87e2f0929114aae7c77b5200497d36fd3e60ca1a"
+          }
+        ]
+      },
+      {
+        "evidenceId": "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+        "frontier": "F_S",
+        "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "path": [
+          {
+            "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+          },
+          {
+            "relation": "sha256-d4b1385eed38f3e98faddb669a57c66628c3fc99f4274ec09354b40074adf139",
+            "node": "sha256-fcd4bdf7f76205198653a733525b61767e29678b0954b8bcb3fc8fe6642e0710"
+          }
+        ]
+      },
+      {
+        "evidenceId": "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+        "frontier": "F_S",
+        "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "path": [
+          {
+            "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+          },
+          {
+            "relation": "sha256-74c72c8c816f3eb680e509967bc2f9f329c1309a4a3ab80e688691b32e866bb7",
+            "node": "sha256-6448723d2175eed149fabddd9cf488e9e0894459ca81a08099bdd2c667e5139a"
+          }
+        ]
+      },
+      {
+        "evidenceId": "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46",
+        "frontier": "F_S",
+        "anchorId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+        "path": [
+          {
+            "node": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24"
+          },
+          {
+            "relation": "sha256-8691c9d9be335576368c0ea2883d0a1420af46ec1e8eba1a83d5b848865b8e6a",
+            "node": "sha256-c39b5469b5b02929d10b750c043d4d9e1b75d4442d5d1df9cf430ed9e7fb8bd5"
+          }
+        ]
+      }
+    ],
+    "decision": {
+      "status": "SATISFIED",
+      "profile": "minimum-cover",
+      "cardinality": 4,
+      "coverage": {
+        "F_S": {
+          "covered": 4,
+          "required": 4
+        },
+        "F_O": {
+          "covered": 0,
+          "required": 0
+        },
+        "F_Q": {
+          "covered": 0,
+          "required": 0
+        },
+        "F_T": {
+          "covered": 0,
+          "required": 0
+        },
+        "F_A": {
+          "covered": 0,
+          "required": 0
+        }
+      }
+    },
+    "roots": {
+      "knowledgeRoot": "sha256-a642b8b4cd12e08e5e37bca31c72ab2fa9931f90b20f311d8cd5682d1a821699",
+      "semanticRoot": "sha256-6f8a7b889f1bf4cee26fb657b16541bfe0840565afddee59985faca71e111b7a",
+      "queryRoot": "sha256-e9774fe48ef005062a96e99edc753597d5557edc860bc87352c81c8a2a36e110",
+      "planRoot": "sha256-6447bd8d6ee627b8c9e63993c6b1b2b3425ba5a262ba345b4082f4c3471e6ba4",
+      "anchorRoot": "sha256-0fcd36cd8d552f32dd1fa2dbc9521ed75d3b69646efe01d4c62ff60bed80992a",
+      "frontierRoot": "sha256-09b7d876a31887b6c0bac5b4d1d536dc89aaad404fcc396f89bfcaa3c11e9bcf",
+      "frontierWitnessRoot": "sha256-b40066f54867724e64ec7d45cb51e927fa406b842e46702f46baeae3a924e6f7",
+      "evidenceSetRoot": "sha256-07c61b29d4252258162f08a050e3cda524ac923508633e11c3ce061571d65478",
+      "decisionRoot": "sha256-844e351a2f5d234e46ac0fe7e806d3bef91659defccd6658529baae2f8c6849b",
+      "karRoot": "sha256-d19d2734db976141a2d87a578b376ebed732ca9782379a2f2f3c95318394d4e7"
+    }
+  }
+}

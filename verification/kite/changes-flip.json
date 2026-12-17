@@ -1,0 +1,10 @@
+{
+  "format": "knolo-kite-changes-1",
+  "changes": [
+    {
+      "id": "retract-pin-guard",
+      "kind": "retract",
+      "obligationId": "pin-guard"
+    }
+  ]
+}

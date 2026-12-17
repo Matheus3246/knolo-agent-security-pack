@@ -1,0 +1,10 @@
+{
+  "format": "knolo-kite-completeness-1",
+  "declarations": [
+    {
+      "id": "waiver-register",
+      "collection": "security-waivers",
+      "signed": true
+    }
+  ]
+}

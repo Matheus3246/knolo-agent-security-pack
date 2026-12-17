@@ -1,0 +1,5 @@
+scripts/rust-verifier/target/
+scripts/rust-verifier/Cargo.lock
+__pycache__/
+*.pyc
+.DS_Store

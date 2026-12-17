@@ -1,0 +1,52 @@
+{
+  "proposition": "Does the MCP agent hardening pack satisfy hardware TPM attestation evidence requirements?",
+  "plan": {
+    "version": 1,
+    "anchor": {
+      "mode": "supplied",
+      "witness": [
+        {
+          "nodeId": "sha256-9476a718d38e5877628afef678fbe512e3aab72386d6c0cee6d515d065f25d24",
+          "queryTerm": "mcp-agent-hardening"
+        }
+      ]
+    },
+    "frontierMap": {
+      "enforces": "F_S"
+    },
+    "depth": 2,
+    "cardinalityBound": 8,
+    "coverageMode": "requirements",
+    "requirements": {
+      "F_S": [
+        "reject-own-proto-keys",
+        "pin-v5-stateroot",
+        "hardware-tpm-attestation"
+      ],
+      "F_O": [],
+      "F_Q": [],
+      "F_T": [],
+      "F_A": []
+    },
+    "floors": {
+      "F_S": "1",
+      "F_O": "0",
+      "F_Q": "0",
+      "F_T": "0",
+      "F_A": "0"
+    },
+    "profile": "minimum-cover",
+    "asOf": "2026-12-17",
+    "minAuthority": null,
+    "bounds": {
+      "maxAnchorNodes": 8,
+      "maxClosureNodes": 32,
+      "maxClosureEdges": 32,
+      "maxFrontierEvidence": 8,
+      "maxRequirementsPerFrontier": 8,
+      "maxEvidenceBindings": 16,
+      "maxCoverVisits": 1000
+    },
+    "lexical": null
+  }
+}

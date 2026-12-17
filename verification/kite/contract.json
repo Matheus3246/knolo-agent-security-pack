@@ -1,0 +1,21 @@
+{
+  "format": "knolo-kite-contract-1",
+  "question": "Are MCP prototype-pollution guards and V5 cryptographic pinning requirements met without declared override conflicts?",
+  "obligations": [
+    {
+      "id": "proto-guard",
+      "kind": "authority",
+      "term": "prototype guards"
+    },
+    {
+      "id": "pin-guard",
+      "kind": "authority",
+      "term": "stateRoot"
+    },
+    {
+      "id": "override-waiver",
+      "kind": "qualification",
+      "term": "override waiver granted"
+    }
+  ]
+}

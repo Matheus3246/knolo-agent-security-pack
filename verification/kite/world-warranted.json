@@ -1,0 +1,82 @@
+{
+  "format": "knolo-kite-world-1",
+  "question": "Are MCP prototype-pollution guards and V5 cryptographic pinning requirements met without declared override conflicts?",
+  "asOf": "2026-12-17",
+  "stateRoot": "sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e",
+  "semanticRoot": "sha256-6f8a7b889f1bf4cee26fb657b16541bfe0840565afddee59985faca71e111b7a",
+  "obligations": [
+    {
+      "id": "proto-guard",
+      "kind": "authority",
+      "met": true,
+      "hitIds": [
+        "sha256-561a411d738dde080a2d9906dd106b38020e3b3fcf09cfa6b435b7bdf362fce7",
+        "sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c",
+        "sha256-e53b9ec1ad36882f826a94d783f24dd69fa8790e96407812be85b4333a03e29f"
+      ],
+      "sources": []
+    },
+    {
+      "id": "pin-guard",
+      "kind": "authority",
+      "met": true,
+      "hitIds": [
+        "sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9",
+        "sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491",
+        "sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46"
+      ],
+      "sources": []
+    },
+    {
+      "id": "override-waiver",
+      "kind": "qualification",
+      "met": false,
+      "hitIds": [],
+      "sources": []
+    }
+  ],
+  "rules": {
+    "format": "knolo-kite-rules-1",
+    "proposition": "mcp-runtime-hardening-baseline",
+    "support": [
+      "proto-guard"
+    ],
+    "oppose": [
+      "override-waiver"
+    ],
+    "require": [
+      "pin-guard",
+      "proto-guard"
+    ],
+    "conflicts": [
+      {
+        "left": "proto-guard",
+        "right": "override-waiver"
+      }
+    ],
+    "completeness": [
+      {
+        "id": "waiver-register",
+        "collection": "security-waivers",
+        "obligationId": "override-waiver"
+      }
+    ]
+  },
+  "completeness": {
+    "format": "knolo-kite-completeness-1",
+    "declarations": [
+      {
+        "id": "waiver-register",
+        "collection": "security-waivers",
+        "signed": true
+      }
+    ]
+  },
+  "changes": [],
+  "bounds": {
+    "maxGraphNodes": 5000,
+    "maxVariants": 2048,
+    "maxCounterfactualChanges": 2,
+    "maxRetrievals": 64
+  }
+}

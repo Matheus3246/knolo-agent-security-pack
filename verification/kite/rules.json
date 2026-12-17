@@ -1,0 +1,27 @@
+{
+  "format": "knolo-kite-rules-1",
+  "proposition": "mcp-runtime-hardening-baseline",
+  "support": [
+    "proto-guard"
+  ],
+  "oppose": [
+    "override-waiver"
+  ],
+  "require": [
+    "proto-guard",
+    "pin-guard"
+  ],
+  "conflicts": [
+    {
+      "left": "proto-guard",
+      "right": "override-waiver"
+    }
+  ],
+  "completeness": [
+    {
+      "id": "waiver-register",
+      "collection": "security-waivers",
+      "obligationId": "override-waiver"
+    }
+  ]
+}

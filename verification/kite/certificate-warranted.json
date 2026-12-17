@@ -1,0 +1,31 @@
+{
+  "format": "knolo-kite-certificate-1",
+  "verdict": "WARRANTED_IN_SCOPE",
+  "baseWorld": "SUPPORTED_CLOSED",
+  "question": "Are MCP prototype-pollution guards and V5 cryptographic pinning requirements met without declared override conflicts?",
+  "asOf": "2026-12-17",
+  "stateRoot": "sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e",
+  "semanticRoot": "sha256-6f8a7b889f1bf4cee26fb657b16541bfe0840565afddee59985faca71e111b7a",
+  "invarianceRoot": "sha256-c2234c42499946308ab6359f273839c35e756199de5787fe1cdad75a0c3e99b9",
+  "worldsChecked": 1,
+  "agrees": true,
+  "witness": null,
+  "variantsChecked": 1,
+  "counterfactualChanges": 0,
+  "met": [
+    "proto-guard",
+    "pin-guard"
+  ],
+  "unmet": [
+    "override-waiver"
+  ],
+  "negativeCollections": [
+    "security-waivers"
+  ],
+  "obligationIds": [
+    "override-waiver",
+    "pin-guard",
+    "proto-guard"
+  ],
+  "sourcePartitions": []
+}

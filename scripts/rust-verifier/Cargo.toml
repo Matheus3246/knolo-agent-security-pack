@@ -1,0 +1,8 @@
+[package]
+name = "verify-agent-security-pack"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[dependencies]
+knolo-core-rust = { path = "../../../knolo-core/packages/core-rust" }

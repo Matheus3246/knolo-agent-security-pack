@@ -1,0 +1,56 @@
+format: ceg-source-1
+concepts:
+  agent-host:
+    label: MCP Agent Host
+  prototype-guard:
+    label: Schema and Prototype Guard
+  pin-guard:
+    label: Cryptographic Image Pinning
+  redaction-guard:
+    label: Receipt Redaction Hygiene
+  determinism-guard:
+    label: Cross-Runtime Determinism
+evidence:
+  proto-skill:
+    objectId: sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c
+  pin-skill:
+    objectId: sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491
+  redact-skill:
+    objectId: sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46
+  unicode-skill:
+    objectId: sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9
+relations:
+  - from: agent-host
+    type: enforces
+    to: prototype-guard
+  - from: agent-host
+    type: enforces
+    to: pin-guard
+  - from: agent-host
+    type: enforces
+    to: redaction-guard
+  - from: agent-host
+    type: enforces
+    to: determinism-guard
+bindings:
+  - concept: prototype-guard
+    evidence: proto-skill
+    requirements:
+      - reject-own-proto-keys
+  - concept: pin-guard
+    evidence: pin-skill
+    requirements:
+      - pin-v5-stateroot
+  - concept: redaction-guard
+    evidence: redact-skill
+    requirements:
+      - redact-shared-receipts
+  - concept: determinism-guard
+    evidence: unicode-skill
+    requirements:
+      - utf16-cross-runtime-parity
+requirements:
+  - reject-own-proto-keys
+  - pin-v5-stateroot
+  - redact-shared-receipts
+  - utf16-cross-runtime-parity

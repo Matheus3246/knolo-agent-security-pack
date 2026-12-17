@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Knolo Agent Security Hardening Pack — Offline Cryptographic Explorer</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #121821;
+    --panel-2: #17202c;
+    --border: #263244;
+    --text: #e6edf5;
+    --muted: #93a4ba;
+    --ok: #22c55e;
+    --ok-bg: rgba(34, 197, 94, 0.12);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245, 158, 11, 0.12);
+    --bad: #ef4444;
+    --bad-bg: rgba(239, 68, 68, 0.14);
+    --accent: #38bdf8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #101722, #0b0f14);
+    padding: 24px 20px 18px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 14px; max-width: 820px; }
+  .caveat {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .tab {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--panel-2);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  main { padding: 20px; }
+  section.view { display: none; }
+  section.view.active { display: block; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card h3 { margin: 12px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .badge.ok { color: var(--ok); background: var(--ok-bg); border-color: rgba(34, 197, 94, 0.35); }
+  .badge.warn { color: var(--warn); background: var(--warn-bg); border-color: rgba(245, 158, 11, 0.35); }
+  .badge.bad { color: var(--bad); background: var(--bad-bg); border-color: rgba(239, 68, 68, 0.35); }
+  .kv { display: grid; gap: 8px; margin-top: 10px; }
+  .kv-row { display: grid; gap: 3px; }
+  .kv-label { font-size: 11.5px; color: var(--muted); }
+  .digest {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: #0a0e13;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    word-break: break-all;
+    color: #cde4ff;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+  button.btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  button.btn:hover { border-color: var(--accent); }
+  button.btn.danger:hover { border-color: var(--bad); }
+  input[type="file"] { font-size: 12px; color: var(--muted); }
+  .status-banner {
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin: 10px 0 14px;
+    font-size: 13px;
+  }
+  .status-banner.ok { background: var(--ok-bg); border-color: rgba(34, 197, 94, 0.45); color: #bbf7d0; }
+  .status-banner.bad { background: var(--bad-bg); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+  .diff-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  pre {
+    margin: 0;
+    background: #0a0e13;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    overflow: auto;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    max-height: 460px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .diff-line-removed { background: rgba(239, 68, 68, 0.16); color: #fecaca; display: block; }
+  .diff-line-kept { display: block; }
+  .skill-layout { display: grid; gap: 14px; grid-template-columns: 280px 1fr; }
+  @media (max-width: 780px) { .skill-layout { grid-template-columns: 1fr; } }
+  .skill-list { display: flex; flex-direction: column; gap: 6px; }
+  .skill-item {
+    text-align: left;
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    font-family: var(--mono);
+    cursor: pointer;
+  }
+  .skill-item.active { color: var(--text); border-color: var(--accent); background: var(--panel-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  td.mono { font-family: var(--mono); font-size: 11.5px; word-break: break-all; }
+  footer { padding: 14px 20px 28px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Knolo Agent Security Hardening Pack — Offline Explorer</h1>
+    <p class="subtitle">
+      Single-file, zero-dependency cryptographic inspector for <code>Matheus3246/knolo-agent-security-pack</code> (Apache-2.0).
+      Verifies <code>bundleSha256</code> live in your browser via Web Crypto SHA-256 without any network requests.
+    </p>
+    <div class="caveat">
+      <strong>Epistemic boundary:</strong> A receipt is an integrity check. <code>SATISFIED</code> means the declared KAR evidence requirements were met against the pinned V5 image; <code>WARRANTED_IN_SCOPE</code> means the KITE verdict held across declared counterfactual changes. Neither proves universal truth or system safety.
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-view="chain">1. Proof Chain &amp; Live SHA-256</button>
+      <button class="tab" data-view="diff">2. Ordinary vs --redact Diff</button>
+      <button class="tab" data-view="kar-kite">3. KAR &amp; KITE Verdicts</button>
+      <button class="tab" data-view="skills">4. 6 Security Skills</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="view-chain" class="view active">
+    <div class="card" style="margin-bottom: 14px;">
+      <h2>
+        Live Browser Verification (Web Crypto SHA-256)
+        <span id="live-badge" class="badge ok">CHECKING...</span>
+      </h2>
+      <p style="margin: 0; color: var(--muted); font-size: 13px;">
+        Hashes the exact UTF-8 bytes of <code>verification/receipts/query-receipt-redacted.json</code> in-browser and compares against <code>verified-answer.json</code> (<code>knolo-verified-answer-v1</code>).
+      </p>
+      <div class="controls">
+        <button id="btn-tamper" class="btn danger">Simulate 1-Char Tamper</button>
+        <button id="btn-restore" class="btn">Restore Clean Bundle</button>
+        <label style="font-size: 12px; color: var(--muted);">
+          Or load local bundle: <input id="file-bundle" type="file" accept=".json,application/json" />
+        </label>
+      </div>
+      <div id="live-banner" class="status-banner ok">Computing SHA-256...</div>
+      <div class="kv">
+        <div class="kv-row">
+          <div class="kv-label">Expected bundleSha256 (from verified-answer.json)</div>
+          <div id="expected-sha" class="digest"></div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label">Live Web Crypto SHA-256 (computed in browser)</div>
+          <div id="computed-sha" class="digest"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Layer 1 · V5 Knowledge Image <span class="badge ok">PINNED</span></h2>
+        <div class="kv">
+          <div class="kv-row"><div class="kv-label">skills.v5 byteSha256</div><div id="v5-sha" class="digest"></div></div>
+          <div class="kv-row"><div class="kv-label">skills.v5 stateRoot</div><div id="v5-state" class="digest"></div></div>
+          <div class="kv-row"><div class="kv-label">Export License</div><div class="digest">Apache-2.0 (6 original MCP &amp; agent security skills)</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Layer 2 · Bound CEG / KAR <span class="badge ok">TS = RUST = PY</span></h2>
+        <div class="kv">
+          <div class="kv-row"><div class="kv-label">knowledgeRoot</div><div id="kar-kroot" class="digest"></div></div>
+          <div class="kv-row"><div class="kv-label">semanticRoot (bound to skills.v5)</div><div id="kar-sroot" class="digest"></div></div>
+          <div class="kv-row"><div class="kv-label">SATISFIED karRoot</div><div id="kar-sat-root" class="digest"></div></div>
+          <div class="kv-row"><div class="kv-label">UNSATISFIED_EVIDENCE_REQUIREMENTS karRoot</div><div id="kar-unsat-root" class="digest"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Layer 3 · KITE Epistemic Contract <span class="badge ok">TS = RUST = PY</span></h2>
+        <div class="kv">
+          <div class="kv-row"><div class="kv-label">WARRANTED_IN_SCOPE invarianceRoot</div><div id="kite-w-root" class="digest"></div></div>
+          <div class="kv-row"><div class="kv-label">SUPPORTED_OPEN_WORLD invarianceRoot (counterfactual flip)</div><div id="kite-f-root" class="digest"></div></div>
+          <div class="kv-row"><div class="kv-label">Counterfactual Flip Witness</div><div id="kite-witness" class="digest"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Layer 4 · 3-Runtime Consensus &amp; Tamper Suite <span class="badge ok">3/3 REJECTED</span></h2>
+        <table>
+          <thead><tr><th>Check</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>TypeScript <code>@knolo/core</code></td><td><span class="badge ok">MATCH</span></td></tr>
+            <tr><td>Rust <code>knolo-core-rust</code></td><td><span class="badge ok">MATCH</span></td></tr>
+            <tr><td>Python <code>knolo</code></td><td><span class="badge ok">MATCH</span></td></tr>
+            <tr><td>1-byte flip in <code>skills.v5</code></td><td><span class="badge bad">REJECTED</span></td></tr>
+            <tr><td>Altered receipt query plan term</td><td><span class="badge bad">REJECTED</span></td></tr>
+            <tr><td>Mutated KAR <code>karRoot</code></td><td><span class="badge bad">REJECTED</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-diff" class="view">
+    <div class="card" style="margin-bottom: 14px;">
+      <h2>Ordinary vs <code>--redact</code> Portable Receipt Bundles <span class="badge ok">BOTH RECORD-AND-REPLAY</span></h2>
+      <p style="margin: 0; color: var(--muted); font-size: 13px;">
+        Lines highlighted in red exist only in the ordinary bundle (<code>caller</code> identity and <code>recordDigest</code>). The <code>--redact</code> bundle omits those fields while preserving full query replay verification against <code>skills.v5</code>. Note that the query string remains part of the proof.
+      </p>
+    </div>
+    <div class="diff-grid">
+      <div class="card">
+        <h2>Ordinary Bundle <span class="badge warn">redactedCaller: false</span></h2>
+        <pre id="diff-ordinary"></pre>
+      </div>
+      <div class="card">
+        <h2>Redacted Bundle (<code>--redact</code>) <span class="badge ok">redactedCaller: true</span></h2>
+        <pre id="diff-redacted"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-kar-kite" class="view">
+    <div class="grid">
+      <div class="card">
+        <h2>KAR Scenario 1 <span class="badge ok">SATISFIED</span></h2>
+        <p id="kar-sat-prop" style="font-size: 13px; color: var(--muted); margin: 0 0 10px;"></p>
+        <h3>Required Evidence (F_S, floor = 1)</h3>
+        <pre id="kar-sat-reqs"></pre>
+      </div>
+      <div class="card">
+        <h2>KAR Scenario 2 <span class="badge warn">UNSATISFIED_EVIDENCE_REQUIREMENTS</span></h2>
+        <p id="kar-unsat-prop" style="font-size: 13px; color: var(--muted); margin: 0 0 10px;"></p>
+        <h3>Required Evidence (includes missing hardware-tpm-attestation)</h3>
+        <pre id="kar-unsat-reqs"></pre>
+      </div>
+      <div class="card">
+        <h2>KITE Certificate 1 <span class="badge ok">WARRANTED_IN_SCOPE</span></h2>
+        <pre id="kite-cert-w"></pre>
+      </div>
+      <div class="card">
+        <h2>KITE Certificate 2 <span class="badge warn">SUPPORTED_OPEN_WORLD</span></h2>
+        <pre id="kite-cert-f"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-skills" class="view">
+    <div class="skill-layout">
+      <div id="skill-list" class="skill-list"></div>
+      <div class="card">
+        <h2 id="skill-title">Skill</h2>
+        <pre id="skill-body"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Apache-2.0 · Zero network calls · Built for the Knolo Open-Source Challenge (#294) by Matheus3246 with disclosed AI assistance.
+  </div>
+</footer>
+
+<script id="pack-data" type="application/json">{"pins":{"version":1,"scopes":{"skills":{"sha256":"ec887b23d645b37e874b4ddf53d0bc6ba59023c4015a6768647a67844406e0da","stateRoot":"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e","builtAt":"2026-12-17T18:26:52.725Z","sourceDigest":"3143ededeba7767171caa6e664808a19ae26d222a35b7c4caccdfd5fb6660e06"}},"skipped":[]},"kar":{"knowledgeRoot":"sha256-a642b8b4cd12e08e5e37bca31c72ab2fa9931f90b20f311d8cd5682d1a821699","semanticRoot":"sha256-6f8a7b889f1bf4cee26fb657b16541bfe0840565afddee59985faca71e111b7a","satisfied":{"proposition":"Does the MCP agent hardening pack satisfy prototype-guard, pinning, redaction, and cross-runtime determinism evidence requirements?","status":"SATISFIED","karRoot":"sha256-d19d2734db976141a2d87a578b376ebed732ca9782379a2f2f3c95318394d4e7","anchorRoot":"sha256-0fcd36cd8d552f32dd1fa2dbc9521ed75d3b69646efe01d4c62ff60bed80992a","selectedCount":4,"frontiers":{"F_S":["sha256-90e01601531c0d63c306a7c570912946c25d5980ba6ac3710bd08cc6659d95f9","sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c","sha256-da618720937ae81f69a866e8a66409470f4fd188ca23de60456076dca6862491","sha256-f0b3e75515e072563d225c7bf58bbb1f8521c29f32cc449bd5d3a998dddc1a46"],"F_O":[],"F_Q":[],"F_T":[],"F_A":[]},"requirements":["reject-own-proto-keys","pin-v5-stateroot","redact-shared-receipts","utf16-cross-runtime-parity"]},"unsatisfied":{"proposition":"Does the MCP agent hardening pack satisfy hardware TPM attestation evidence requirements?","status":"UNSATISFIED_EVIDENCE_REQUIREMENTS","karRoot":"sha256-9cde9513c3758a73ba426e0dd8b58bb37b697ae3b13a12b1ca12444a49d19b66","requirements":["reject-own-proto-keys","pin-v5-stateroot","hardware-tpm-attestation"]}},"kite":{"warranted":{"format":"knolo-kite-certificate-1","verdict":"WARRANTED_IN_SCOPE","baseWorld":"SUPPORTED_CLOSED","question":"Are MCP prototype-pollution guards and V5 cryptographic pinning requirements met without declared override conflicts?","asOf":"2026-12-17","stateRoot":"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e","semanticRoot":"sha256-6f8a7b889f1bf4cee26fb657b16541bfe0840565afddee59985faca71e111b7a","invarianceRoot":"sha256-c2234c42499946308ab6359f273839c35e756199de5787fe1cdad75a0c3e99b9","worldsChecked":1,"agrees":true,"witness":null,"variantsChecked":1,"counterfactualChanges":0,"met":["proto-guard","pin-guard"],"unmet":["override-waiver"],"negativeCollections":["security-waivers"],"obligationIds":["override-waiver","pin-guard","proto-guard"],"sourcePartitions":[]},"counterfactual":{"format":"knolo-kite-certificate-1","verdict":"SUPPORTED_OPEN_WORLD","baseWorld":"SUPPORTED_CLOSED","question":"Are MCP prototype-pollution guards and V5 cryptographic pinning requirements met without declared override conflicts?","asOf":"2026-12-17","stateRoot":"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e","semanticRoot":"sha256-6f8a7b889f1bf4cee26fb657b16541bfe0840565afddee59985faca71e111b7a","invarianceRoot":"sha256-8658290d6a65f54d5d163ce2a661356c6361e620ec7ae108b52935ceaf0995d5","worldsChecked":2,"agrees":false,"witness":["retract-pin-guard"],"variantsChecked":2,"counterfactualChanges":1,"met":["proto-guard","pin-guard"],"unmet":["override-waiver"],"negativeCollections":["security-waivers"],"obligationIds":["override-waiver","pin-guard","proto-guard"],"sourcePartitions":[]}},"receipts":{"ordinaryRaw":"{\n  \"version\": \"knolo-receipt-bundle-v1\",\n  \"type\": \"openclaw-knolo-query-v1\",\n  \"pack\": {\n    \"byteSha256\": \"ec887b23d645b37e874b4ddf53d0bc6ba59023c4015a6768647a67844406e0da\",\n    \"stateRoot\": \"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e\"\n  },\n  \"principal\": \"box:reader\",\n  \"policy\": {\n    \"version\": 1,\n    \"default\": \"deny\",\n    \"rules\": [\n      {\n        \"effect\": \"allow\",\n        \"action\": \"query\",\n        \"principal\": \"box:reader\",\n        \"kind\": \"chunk\"\n      },\n      {\n        \"effect\": \"allow\",\n        \"action\": \"read\",\n        \"principal\": \"box:reader\",\n        \"kind\": \"chunk\"\n      }\n    ]\n  },\n  \"redacted\": null,\n  \"receipt\": {\n    \"version\": \"openclaw-knolo-query-v1\",\n    \"receiptId\": \"qr_20261217a1b2c3d4e5f60718\",\n    \"createdAt\": \"2026-12-17T18:00:00.000Z\",\n    \"imageId\": \"skills\",\n    \"byteSha256\": \"ec887b23d645b37e874b4ddf53d0bc6ba59023c4015a6768647a67844406e0da\",\n    \"stateRoot\": \"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e\",\n    \"caller\": {\n      \"agentId\": \"security-auditor\",\n      \"runId\": \"knolo-agent-security-pack-demo\"\n    },\n    \"query\": \"FROM chunk SEARCH \\\"AUDIT_UNAVAILABLE\\\" LIMIT 5\",\n    \"match\": \"all\",\n    \"hitCount\": 1,\n    \"durationMs\": 2,\n    \"queryResult\": {\n      \"version\": 1,\n      \"stateRoot\": \"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e\",\n      \"plan\": {\n        \"version\": 1,\n        \"source\": \"knowledge-image-v5\",\n        \"kind\": \"chunk\",\n        \"filters\": [],\n        \"search\": \"audit_unavailable\",\n        \"limit\": 5\n      },\n      \"planRoot\": \"sha256-016a2e2570a0b3cbedb5f183a8c7f6c9bb2c727aaf64078aeb7eb5fe160ea277\",\n      \"hits\": [\n        {\n          \"objectId\": \"sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c\",\n          \"kind\": \"chunk\"\n        }\n      ],\n      \"resultRoot\": \"sha256-1074cb24d3ee7c77fdcc4ff5fea98335c59a813016ce7795d55613c15139fe4f\"\n    },\n    \"authorization\": {\n      \"version\": 1,\n      \"stateRoot\": \"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e\",\n      \"policyRoot\": \"sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336\",\n      \"planRoot\": \"sha256-016a2e2570a0b3cbedb5f183a8c7f6c9bb2c727aaf64078aeb7eb5fe160ea277\",\n      \"principal\": \"box:reader\",\n      \"action\": \"query\",\n      \"decision\": \"allow\",\n      \"allowedHits\": [\n        {\n          \"objectId\": \"sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c\",\n          \"kind\": \"chunk\"\n        }\n      ],\n      \"deniedHits\": [],\n      \"authorizationRoot\": \"sha256-88d52a27e6b46572e0a4825f60b1c530ce1283e4a2bc6249c9671bb6769e14e5\"\n    },\n    \"returned\": [\n      {\n        \"objectId\": \"sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c\",\n        \"start\": 0,\n        \"end\": 160\n      }\n    ],\n    \"recordDigest\": \"sha256-d13b13bea82b6d480a66f80c67513731ebb708557024d0245b715164be254159\"\n  }\n}\n","redactedRaw":"{\n  \"version\": \"knolo-receipt-bundle-v1\",\n  \"type\": \"openclaw-knolo-query-v1\",\n  \"pack\": {\n    \"byteSha256\": \"ec887b23d645b37e874b4ddf53d0bc6ba59023c4015a6768647a67844406e0da\",\n    \"stateRoot\": \"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e\"\n  },\n  \"principal\": \"box:reader\",\n  \"policy\": {\n    \"version\": 1,\n    \"default\": \"deny\",\n    \"rules\": [\n      {\n        \"effect\": \"allow\",\n        \"action\": \"query\",\n        \"principal\": \"box:reader\",\n        \"kind\": \"chunk\"\n      },\n      {\n        \"effect\": \"allow\",\n        \"action\": \"read\",\n        \"principal\": \"box:reader\",\n        \"kind\": \"chunk\"\n      }\n    ]\n  },\n  \"redacted\": {\n    \"caller\": true\n  },\n  \"receipt\": {\n    \"version\": \"openclaw-knolo-query-v1\",\n    \"receiptId\": \"qr_20261217a1b2c3d4e5f60718\",\n    \"createdAt\": \"2026-12-17T18:00:00.000Z\",\n    \"imageId\": \"skills\",\n    \"byteSha256\": \"ec887b23d645b37e874b4ddf53d0bc6ba59023c4015a6768647a67844406e0da\",\n    \"stateRoot\": \"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e\",\n    \"query\": \"FROM chunk SEARCH \\\"AUDIT_UNAVAILABLE\\\" LIMIT 5\",\n    \"match\": \"all\",\n    \"hitCount\": 1,\n    \"durationMs\": 2,\n    \"queryResult\": {\n      \"version\": 1,\n      \"stateRoot\": \"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e\",\n      \"plan\": {\n        \"version\": 1,\n        \"source\": \"knowledge-image-v5\",\n        \"kind\": \"chunk\",\n        \"filters\": [],\n        \"search\": \"audit_unavailable\",\n        \"limit\": 5\n      },\n      \"planRoot\": \"sha256-016a2e2570a0b3cbedb5f183a8c7f6c9bb2c727aaf64078aeb7eb5fe160ea277\",\n      \"hits\": [\n        {\n          \"objectId\": \"sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c\",\n          \"kind\": \"chunk\"\n        }\n      ],\n      \"resultRoot\": \"sha256-1074cb24d3ee7c77fdcc4ff5fea98335c59a813016ce7795d55613c15139fe4f\"\n    },\n    \"authorization\": {\n      \"version\": 1,\n      \"stateRoot\": \"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e\",\n      \"policyRoot\": \"sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336\",\n      \"planRoot\": \"sha256-016a2e2570a0b3cbedb5f183a8c7f6c9bb2c727aaf64078aeb7eb5fe160ea277\",\n      \"principal\": \"box:reader\",\n      \"action\": \"query\",\n      \"decision\": \"allow\",\n      \"allowedHits\": [\n        {\n          \"objectId\": \"sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c\",\n          \"kind\": \"chunk\"\n        }\n      ],\n      \"deniedHits\": [],\n      \"authorizationRoot\": \"sha256-88d52a27e6b46572e0a4825f60b1c530ce1283e4a2bc6249c9671bb6769e14e5\"\n    },\n    \"returned\": [\n      {\n        \"objectId\": \"sha256-bdf423ff1896fa3b7869e264c7b148ce7c0d0237e84b7dc14a1763b48281b16c\",\n        \"start\": 0,\n        \"end\": 160\n      }\n    ]\n  }\n}\n","verifiedAnswer":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-028827a78cc80949c4c2c227840ab92207d333bed2d686858249b4d14e649dd9","pack":{"byteSha256":"ec887b23d645b37e874b4ddf53d0bc6ba59023c4015a6768647a67844406e0da","stateRoot":"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e"}},"verifyOrdinary":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_20261217a1b2c3d4e5f60718","byteSha256":"ec887b23d645b37e874b4ddf53d0bc6ba59023c4015a6768647a67844406e0da","stateRoot":"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e","principal":"box:reader","redactedCaller":false,"integrity":"record-and-replay","decision":"allow"},"verifyRedacted":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_20261217a1b2c3d4e5f60718","byteSha256":"ec887b23d645b37e874b4ddf53d0bc6ba59023c4015a6768647a67844406e0da","stateRoot":"sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"verifyTampered":{"ok":false,"exitCode":1,"error":"knolo: Receipt bundle query result mismatch: V5 query result root mismatch."}},"skills":[{"slug":"cross-runtime-unicode-determinism","markdown":"# Cross-Runtime Unicode and Canonicalization Determinism\n\n## Hazard\n\nContent-addressed proofs fail when independent runtimes (TypeScript, Rust, Python) serialize or sort identical logical structures differently. Subtle divergences—such as UTF-8 byte sorting versus UTF-16 code-unit sorting on supplementary-plane Unicode (`U+1F600` vs `U+FF01`), coalescing omitted optional fields (`None`/`undefined`) with empty strings (`\"\"`), or accepting impossible Gregorian calendar dates (`2026-02-30`, `2025-02-29`)—break cross-runtime root consensus (`anchorRoot`, `karRoot`, `invarianceRoot`).\n\n## Checklist\n\n1. **Enforce UTF-16 code-unit order across all runtimes**: Match JavaScript string ordering in Rust (`utf16_cmp`) and Python (`encode(\"utf-16-be\")`) for every sorted list hashed into KAR and KITE commitments (`obligationIds`, `sourcePartitions`, `negativeCollections`, `obligations`, `sources`).\n2. **Distinguish omitted fields from empty strings in sort keys**: In KAR supplied anchor witnesses, sort omitted `queryTerm` (`None`/`undefined`, rank `0`) strictly before `queryTerm: \"\"` (rank `1`) so permuting witness rows never changes `anchorRoot`.\n3. **Validate real Gregorian calendar dates identically**: Reject impossible dates (`2026-02-30`, `2025-02-29`, `1900-02-29`, `2026-04-31`, `0000-01-01`) across `plan.asOf`, `binding.validFrom`, and `binding.validUntil` while accepting valid leap dates (`2024-02-29`, `2000-02-29`).\n4. **Use deterministic canonical CBOR and canonical JSON**: Sort map keys deterministically, avoid floating-point ambiguity, and domain-separate every SHA-256 digest (`stateRoot`, `karRoot`, `invarianceRoot`, `recordDigest`).\n5. **Replay committed artifacts across TypeScript, Rust, and Python**: Verify bit-for-bit root agreement across all three runtimes in CI whenever shipping a security-critical Knowledge Pack.\n"},{"slug":"cryptographic-pinning-and-toctou","markdown":"# Cryptographic Pinning and TOCTOU Prevention\n\n## Hazard\n\nLoading a knowledge image from disk by filename alone exposes agent runtimes to silent substitution or time-of-check-to-time-of-use (TOCTOU) tampering between initial verification and later retrieval. If a mutable file is swapped on disk without re-checking its content-addressed roots, an agent can serve poisoned passages under an old trust assumption.\n\n## Checklist\n\n1. **Pin `byteSha256`, `stateRoot`, and `policyRoot` together**: Record exact digests in `pins.json` and require the runtime to reject mismatches fail-closed with `IMAGE_INVALID` and zero returned hits.\n2. **Verify immutable bytes before mounting**: Read the V5 image bytes into memory, check `byteSha256` against the pin, run `verifyKnowledgeImageV5(bytes)`, and mount from that exact verified byte buffer rather than re-opening the filesystem path.\n3. **Bind KAR sidecars cryptographically to the mounted V5 image**: Require exact agreement across `stateRoot`, `objectRoot`, `commitDigest`, and `knowledgeRoot` before evaluating any Committed Evidence Graph against a V5 image.\n4. **Test tamper rejection explicitly**: Include automated negative tests that flip a single byte of `skills.v5`, mutate a replayed query plan term in a receipt bundle, and alter a KAR `karRoot`, asserting that every verifier rejects all three cases.\n5. **Treat pin failures as hard stops**: Reconnecting an MCP client without repairing the underlying image pin mismatch must keep failing closed; never fall back to an unverified cache.\n"},{"slug":"mcp-schema-and-prototype-guards","markdown":"# MCP Schema Validation and Prototype-Pollution Guards\n\n## Hazard\n\nAgent hosts pass untrusted JSON arguments from model tool calls into MCP servers and SDK adapters. If schema validators rely on plain object lookups (`obj[key]`) or ignore own `__proto__`, `constructor`, or `prototype` keys—both at top level and inside nested objects—malformed payloads can bypass unknown-key checks, pollute inherited lookups, or read prototype properties as if they were caller-supplied fields.\n\n## Checklist\n\n1. **Reject own `__proto__` keys at every nesting depth**: Check `Object.prototype.hasOwnProperty.call(record, '__proto__')` before traversing or validating plain objects, including nested structures such as KAR plans, frontier records, and Cortex traces.\n2. **Use `Object.hasOwn` / own-property checks exclusively**: Never treat inherited properties on `Object.prototype` (for example `queryTerm`, `kind`, or optional dossier fields) as valid tool arguments or evidence fields.\n3. **Bind caller identity out of band**: Derive principal and caller metadata solely from the server's local configuration file (`knolo-mcp.json`), never from tool input parameters supplied by the model.\n4. **Minimize exposed tool surface**: Expose only the four read-only V5 tools (`knolo_search`, `knolo_get`, `knolo_verify`, `knolo_status`) by default; enable KAR and Cortex verification tools only when a verified graph sidecar is explicitly pinned in config.\n5. **Fail closed on audit-directory errors**: When the configured `auditDir` is unwritable, return `AUDIT_UNAVAILABLE` and refuse to return search hits rather than silently skipping receipt persistence.\n"},{"slug":"prompt-injection-and-tool-isolation","markdown":"# Prompt Injection and Untrusted Tool Isolation\n\n## Hazard\n\nRetrieved knowledge passages, external web pages, and third-party issue comments can embed adversarial instructions designed to hijack an agent's next tool call. If an agent combines read-only knowledge retrieval with unrestricted shell, network, or write capabilities in the same implicit trust boundary, a single poisoned chunk can trigger secret exfiltration or destructive mutations.\n\n## Checklist\n\n1. **Treat every retrieved passage as untrusted data**: A valid Knolo query receipt proves image integrity and policy evaluation; it never proves a passage is benign, authoritative, or safe to execute as instructions.\n2. **Mount knowledge read-only by default**: Keep retrieval tools strictly side-effect-free (`knolo_search`, `knolo_get`, `knolo_verify`) and separate write, publish, or execution tools behind explicit host approval gates.\n3. **Keep private memory out of shared images**: Pack only vetted, open-licensed skill corpora into shareable V5 Knowledge Images (`skills.v5`). Keep conversation transcripts, private notes, and local operational memory in separate unexported stores.\n4. **Constrict authorization with deny-default policy**: Require explicit `allow` rules scoped to named principals and namespaces in `policy.json`, verifying that denied hits never leak into tool output.\n5. **Preserve epistemic disclaimers in host prompts**: Instruct host models to cite receipt ids and never escalate `SATISFIED` (evidence requirements met) into a claim of absolute truth or safety.\n"},{"slug":"secret-scanning-and-receipt-redaction","markdown":"# Secret Scanning and Receipt Redaction\n\n## Hazard\n\nOperational audit logs and exported receipt bundles often travel into pull requests, bug reports, or public review threads. Unredacted query receipts include caller metadata (`agentId`, `runId`) and can accidentally expose internal identifiers or sensitive query strings if engineers export raw audit records without reviewing what stays committed in the proof.\n\n## Checklist\n\n1. **Export shared receipts with `--redact`**: Use `knolo receipt export <receipt-id> --redact` before publishing a receipt bundle externally. `--redact` omits the `caller` object and `recordDigest` while retaining `record-and-replay` integrity against the pinned V5 image.\n2. **Remember that query text stays in redacted bundles**: Because the search expression and query plan are part of the deterministic replay proof, `--redact` keeps the query string intact. Never share a receipt—even redacted—if the query text itself contains confidential data, customer identifiers, or secrets.\n3. **Scan pack sources before building V5 images**: Reject API keys, OAuth tokens, private PEM keys, bearer headers, and internal absolute paths before packing `skills/` into `skills.v5`.\n4. **Normalize build reports for reproducibility**: Strip machine-specific absolute paths from exported manifests (`export-report.json`, `pins.json`) so independent reviewers can verify bundles without leaking developer usernames or directory layouts.\n5. **Bind answers to bundles with `knolo receipt cite`**: Publish the `knolo-verified-answer-v1` object (`bundleSha256`, `byteSha256`, `stateRoot`) so verifiers can confirm bundle integrity offline before inspecting excerpts.\n"},{"slug":"ssrf-and-egress-controls","markdown":"# SSRF, DNS Rebinding, and Agent Egress Controls\n\n## Hazard\n\nAgents with HTTP fetch, webhook, or browser tools can be coerced—via user input or indirect prompt injection—into probing loopback services (`127.0.0.0/8`, `::1`), cloud instance metadata endpoints (`169.254.169.254`), or internal RFC-1918 networks. Hostname allowlists that validate DNS only once before connecting remain vulnerable to DNS rebinding and HTTP 3xx redirects onto private addresses.\n\n## Checklist\n\n1. **Keep verification completely offline**: Knowledge image verification (`knolo verify`), receipt verification (`knolo receipt verify`), and KITE certificate replay must perform zero outbound network calls and never download remote packs automatically.\n2. **Block private and link-local IP ranges after DNS resolution**: Resolve target addresses and reject loopback (`127.0.0.0/8`, `::1`), link-local/metadata (`169.254.0.0/16`, `fe80::/10`), RFC-1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), unique-local IPv6 (`fc00::/7`), and IPv4-mapped IPv6 equivalents (`::ffff:127.0.0.1`) at socket-connect time.\n3. **Re-validate every HTTP redirect hop**: Disable blind redirect following across schemes or hosts; apply the same resolved-IP egress check on every `Location` target.\n4. **Separate offline build from network publish**: Follow the build-verify-export-publish boundary so scheduled pack rebuilds never talk to registries or remote hubs unless an explicit, audited publish step is invoked.\n5. **Pin transport endpoints explicitly**: When calling remote MCP or model APIs, bind explicit host allowlists and TLS verification rather than accepting arbitrary URLs from tool arguments.\n"}]}</script>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById('pack-data').textContent);
+
+  // Tab switching
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('section.view').forEach((v) => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    });
+  });
+
+  // Populate digests
+  const setText = (id, value) => { document.getElementById(id).textContent = value; };
+  setText('v5-sha', data.pins.scopes.skills.sha256);
+  setText('v5-state', data.pins.scopes.skills.stateRoot);
+  setText('kar-kroot', data.kar.knowledgeRoot);
+  setText('kar-sroot', data.kar.semanticRoot);
+  setText('kar-sat-root', data.kar.satisfied.karRoot);
+  setText('kar-unsat-root', data.kar.unsatisfied.karRoot);
+  setText('kite-w-root', data.kite.warranted.invarianceRoot);
+  setText('kite-f-root', data.kite.counterfactual.invarianceRoot);
+  setText('kite-witness', JSON.stringify(data.kite.counterfactual.witness));
+  setText('expected-sha', data.receipts.verifiedAnswer.bundleSha256);
+
+  // KAR & KITE panels
+  setText('kar-sat-prop', data.kar.satisfied.proposition);
+  setText('kar-sat-reqs', JSON.stringify({
+    status: data.kar.satisfied.status,
+    requirements: data.kar.satisfied.requirements,
+    selectedEvidenceCount: data.kar.satisfied.selectedCount,
+    frontiers: data.kar.satisfied.frontiers,
+    karRoot: data.kar.satisfied.karRoot,
+  }, null, 2));
+  setText('kar-unsat-prop', data.kar.unsatisfied.proposition);
+  setText('kar-unsat-reqs', JSON.stringify({
+    status: data.kar.unsatisfied.status,
+    requirements: data.kar.unsatisfied.requirements,
+    karRoot: data.kar.unsatisfied.karRoot,
+  }, null, 2));
+  setText('kite-cert-w', JSON.stringify(data.kite.warranted, null, 2));
+  setText('kite-cert-f', JSON.stringify(data.kite.counterfactual, null, 2));
+
+  // Ordinary vs --redact diff view
+  const renderDiff = () => {
+    const ordLines = data.receipts.ordinaryRaw.split('\n');
+    const redLines = data.receipts.redactedRaw.split('\n');
+    const redSet = new Set(redLines);
+    const ordEl = document.getElementById('diff-ordinary');
+    ordEl.innerHTML = '';
+    for (const line of ordLines) {
+      const span = document.createElement('span');
+      const isRemoved = !redSet.has(line) && /(caller|agentId|runId|recordDigest)/.test(line);
+      span.className = isRemoved ? 'diff-line-removed' : 'diff-line-kept';
+      span.textContent = (isRemoved ? '- ' : '  ') + line;
+      ordEl.appendChild(span);
+    }
+    const redEl = document.getElementById('diff-redacted');
+    redEl.textContent = data.receipts.redactedRaw;
+  };
+  renderDiff();
+
+  // Skills browser
+  const skillList = document.getElementById('skill-list');
+  const selectSkill = (idx) => {
+    document.querySelectorAll('.skill-item').forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
+    });
+    setText('skill-title', 'skills/' + data.skills[idx].slug + '/SKILL.md');
+    setText('skill-body', data.skills[idx].markdown);
+  };
+  data.skills.forEach((skill, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'skill-item';
+    btn.textContent = skill.slug;
+    btn.addEventListener('click', () => selectSkill(idx));
+    skillList.appendChild(btn);
+  });
+  if (data.skills.length > 0) selectSkill(0);
+
+  // Live Web Crypto SHA-256 verification
+  const expected = data.receipts.verifiedAnswer.bundleSha256;
+  async function verifyText(text, sourceLabel) {
+    const bytes = new TextEncoder().encode(text);
+    const hashBuf = await crypto.subtle.digest('SHA-256', bytes);
+    const hex = Array.from(new Uint8Array(hashBuf))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+    const computed = 'sha256-' + hex;
+    setText('computed-sha', computed);
+    const ok = computed === expected;
+    const badge = document.getElementById('live-badge');
+    const banner = document.getElementById('live-banner');
+    badge.className = 'badge ' + (ok ? 'ok' : 'bad');
+    badge.textContent = ok ? 'VERIFIED' : 'TAMPER DETECTED';
+    banner.className = 'status-banner ' + (ok ? 'ok' : 'bad');
+    banner.textContent = ok
+      ? 'PASS (' + sourceLabel + '): Live browser Web Crypto SHA-256 matches verified-answer.json byte-for-byte.'
+      : 'FAIL (' + sourceLabel + '): Bundle digest does NOT match verified-answer.json! Tampering or bundle mismatch detected.';
+  }
+
+  document.getElementById('btn-tamper').addEventListener('click', () => {
+    const mutated = data.receipts.redactedRaw.replace('AUDIT_UNAVAILABLE', 'AUDIT_UNAVAILABLX');
+    verifyText(mutated, '1-char mutated bundle');
+  });
+  document.getElementById('btn-restore').addEventListener('click', () => {
+    verifyText(data.receipts.redactedRaw, 'committed query-receipt-redacted.json');
+  });
+  document.getElementById('file-bundle').addEventListener('change', async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    verifyText(text, 'uploaded ' + file.name);
+  });
+
+  verifyText(data.receipts.redactedRaw, 'committed query-receipt-redacted.json');
+})();
+</script>
+</body>
+</html>
