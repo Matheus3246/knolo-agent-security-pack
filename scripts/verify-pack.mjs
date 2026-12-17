@@ -176,7 +176,7 @@ const citeRun = runCli(['receipt', 'cite', redactedPath, '--pack', imagePath]);
 assert.equal(citeRun.status, 0, citeRun.stderr);
 const liveCite = JSON.parse(citeRun.stdout);
 assert.equal(liveCite.version, 'knolo-verified-answer-v1');
-assert.equal(liveCite.bundleSha256, committedCite.bundleSha256);
+assert.deepEqual(liveCite, committedCite, 'committed citation must match receipt cite');
 assert.equal(liveCite.pack.stateRoot, mounted.stateRoot);
 assert.equal(liveCite.pack.byteSha256, byteSha256);
 
@@ -215,17 +215,10 @@ try {
     0,
     'tampered receipt query plan must fail verify'
   );
-  writeFileSync(
-    path.join(receiptsDir, 'verify-tampered.json'),
-    `${JSON.stringify(
-      {
-        ok: false,
-        exitCode: tamperedBundleVerify.status,
-        error: (tamperedBundleVerify.stderr || tamperedBundleVerify.stdout || '').trim(),
-      },
-      null,
-      2
-    )}\n`
+  assert.match(
+    tamperedBundleVerify.stderr,
+    /query result mismatch/i,
+    'the verifier must reject the altered plan, not fail for an unrelated reason'
   );
 
   // Tamper 3: Mutated karRoot in KAR evaluation
