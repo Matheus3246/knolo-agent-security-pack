@@ -97,6 +97,10 @@ KNOLO_REPO=/path/to/knolo-core node scripts/build-pack.mjs
 node scripts/build-explorer.mjs
 ```
 
+## Companion Composed Pack
+
+- **Derived Incident Response Pack + Security Reviewer Persona:** [`Matheus3246/knolo-agent-ir-composed-pack`](https://github.com/Matheus3246/knolo-agent-ir-composed-pack) — cites this repository's exact `verification/skills.v5` (`stateRoot` `sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e`) via `knolo compose` + `knolo attest` (`compositionRoot` `sha256-08d0d1e81efd40706269bbd8d1144420542e3e7c66b4cc9e0cdefe828d745e7b`) and includes a signed `knolo persona` Security Reviewer voice pack.
+
 ## AI-Assistance Disclosure & License
 
 - **Entrant:** `Matheus3246` (human author/maintainer reviewing, verifying, and submitting this pack for [`HiveForensics-AI/knolo-core#294`](https://github.com/HiveForensics-AI/knolo-core/issues/294)).

@@ -1,0 +1,51 @@
+name: Verify Knolo Security Pack
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install @knolo/cli@6.2.12
+        run: npm install --no-save @knolo/cli@6.2.12
+      - name: Verify V5 image, ordinary & redacted receipts, citation digest, and tamper rejection
+        run: |
+          CLI=./node_modules/@knolo/cli/bin/knolo.mjs
+          node "$CLI" verify verification/skills.v5
+          node "$CLI" receipt verify verification/receipts/query-receipt-ordinary.json --pack verification/skills.v5
+          node "$CLI" receipt verify verification/receipts/query-receipt-redacted.json --pack verification/skills.v5
+          CITE_OUT="$(node "$CLI" receipt cite verification/receipts/query-receipt-redacted.json --pack verification/skills.v5)"
+          echo "$CITE_OUT"
+          node -e '
+            const fs = require("node:fs");
+            const got = JSON.parse(process.argv[1]);
+            const expected = JSON.parse(fs.readFileSync("verification/receipts/verified-answer.json", "utf8"));
+            if (got.bundleSha256 !== expected.bundleSha256) {
+              throw new Error(`bundleSha256 mismatch: ${got.bundleSha256} !== ${expected.bundleSha256}`);
+            }
+          ' "$CITE_OUT"
+          # Negative tamper check: 1-byte flip in a temp copy of skills.v5 must fail closed.
+          TMP_V5="$(mktemp /tmp/tampered-XXXXXX.v5)"
+          node -e '
+            const fs = require("node:fs");
+            const b = fs.readFileSync("verification/skills.v5");
+            b[b.length - 1] ^= 1;
+            fs.writeFileSync(process.argv[1], b);
+          ' "$TMP_V5"
+          if node "$CLI" verify "$TMP_V5"; then
+            echo "ERROR: tampered skills.v5 unexpectedly verified!"
+            exit 1
+          fi
+          rm -f "$TMP_V5"
+          echo "All CLI verification and negative tamper checks passed."
