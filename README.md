@@ -30,7 +30,7 @@ An open-licensed (**Apache-2.0**) [Knolo](https://github.com/HiveForensics-AI/kn
 
 ### 3. Offline Interactive Explorer (`explorer.html`)
 
-Open [`explorer.html`](explorer.html) directly in any browser (zero external scripts or network calls) to:
+Open [`explorer.html`](explorer.html) directly in any browser (zero external scripts or network calls), or inspect the live static build at **[`https://matheus3246.github.io/knolo-agent-security-pack/explorer.html`](https://matheus3246.github.io/knolo-agent-security-pack/explorer.html)**, to:
 - Recompute `bundleSha256` live in-browser via Web Crypto SHA-256 against `verified-answer.json`.
 - Click **Simulate 1-Char Tamper** (or load a local `.json` bundle) to observe immediate digest mismatch detection.
 - Inspect the side-by-side **Ordinary vs `--redact`** receipt diff, KAR/KITE decisions, and all six skills.
