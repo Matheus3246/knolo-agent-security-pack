@@ -1,5 +1,7 @@
 # Knolo Agent Security Hardening Pack
 
+[![Verify Knolo Security Pack](https://github.com/Matheus3246/knolo-agent-security-pack/actions/workflows/verify.yml/badge.svg)](https://github.com/Matheus3246/knolo-agent-security-pack/actions/workflows/verify.yml)
+
 An open-licensed (**Apache-2.0**) [Knolo](https://github.com/HiveForensics-AI/knolo-core) V5 Knowledge Pack covering practical **MCP & AI Agent Runtime Security Hardening**, built to verify all four Knolo cryptographic layers on one corpus and prove **bit-for-bit root agreement across TypeScript, Rust, and Python**.
 
 > **Epistemic boundary:** A receipt is an integrity check. `SATISFIED` means the declared KAR evidence requirements were met against the pinned image; `WARRANTED_IN_SCOPE` means the KITE verdict held across declared counterfactual changes. None of these checks prove universal truth or system safety.
